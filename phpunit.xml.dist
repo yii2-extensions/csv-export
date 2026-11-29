@@ -2,7 +2,7 @@
 <phpunit
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:noNamespaceSchemaLocation="./vendor/phpunit/phpunit/phpunit.xsd"
-  bootstrap="./vendor/autoload.php"
+  bootstrap="./tests/bootstrap.php"
   cacheDirectory="./runtime/.phpunit.cache"
   colors="true"
   executionOrder="depends,defects"
@@ -10,8 +10,12 @@
   failOnWarning="true"
   stopOnFailure="false"
 >
+  <extensions>
+    <bootstrap class="yii2\extensions\csvexport\tests\support\MockerExtension"/>
+  </extensions>
+
   <testsuites>
-    <testsuite name="Package-Name">
+    <testsuite name="CsvExport">
       <directory>tests</directory>
     </testsuite>
   </testsuites>

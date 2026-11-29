@@ -347,7 +347,8 @@ final class ExportIntegrityTest extends TestCase
                 );
             } catch (Exception $error) {
                 self::assertSame(
-                    "Unable to complete write to CSV \"{$file->name}\".", $error->getMessage(),
+                    "Unable to complete write to CSV \"{$file->name}\".",
+                    $error->getMessage(),
                     'The error must identify the incomplete output.',
                 );
                 self::assertSame(

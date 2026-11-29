@@ -158,20 +158,19 @@ class ExportResult extends BaseObject
                 $file->close();
             }
         } finally {
-            try {
-                if ($this->ownsDirectory($directory)) {
-                    FileHelper::removeDirectory($directory);
-                    if (is_dir($directory)) {
-                        throw new Exception(
-                            Message::EXPORT_DIRECTORY_REMOVE_FAILED->getMessage(),
-                        );
-                    }
-                }
-            } finally {
-                if ($this->lease !== null) {
-                    fclose($this->lease);
+            // Windows cannot remove a directory that holds an open file, so the lease is released first.
+            if ($this->lease !== null) {
+                fclose($this->lease);
 
-                    $this->lease = null;
+                $this->lease = null;
+            }
+
+            if ($this->ownsDirectory($directory)) {
+                FileHelper::removeDirectory($directory);
+                if (is_dir($directory)) {
+                    throw new Exception(
+                        Message::EXPORT_DIRECTORY_REMOVE_FAILED->getMessage(),
+                    );
                 }
             }
 
@@ -412,17 +411,20 @@ class ExportResult extends BaseObject
             }
 
             try {
-                if (flock($lease, LOCK_EX | LOCK_NB) && self::sameLease($lease, $marker)) {
-                    FileHelper::removeDirectory($directory);
-
-                    clearstatcache(true, $directory);
-
-                    if (@lstat($directory) === false) {
-                        $removed++;
-                    }
-                }
+                $abandoned = flock($lease, LOCK_EX | LOCK_NB) && self::sameLease($lease, $marker);
             } finally {
+                // Windows cannot remove a directory that holds an open file, so the lease is released first.
                 fclose($lease);
+            }
+
+            if ($abandoned) {
+                FileHelper::removeDirectory($directory);
+
+                clearstatcache(true, $directory);
+
+                if (@lstat($directory) === false) {
+                    $removed++;
+                }
             }
         }
 

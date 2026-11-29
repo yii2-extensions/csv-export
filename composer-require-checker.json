@@ -1,5 +1,9 @@
 {
-    "symbol-whitelist": [],
+    "symbol-whitelist": [
+        "mb_check_encoding",
+        "mb_convert_encoding",
+        "ZipArchive"
+    ],
     "php-core-extensions": [
         "Core",
         "date",

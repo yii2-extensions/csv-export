@@ -17,6 +17,7 @@ use yii\i18n\Formatter;
 use yii2\extensions\csvexport\{Column, CsvExporter, CsvFile, DataColumn, ExportResult};
 use yii2\extensions\csvexport\tests\support\stub\{LabelledExportRow, LabelledRecord, UncheckedBatchQuery};
 use yii2\extensions\csvexport\tests\TestCase;
+
 use function array_key_exists;
 
 /**
@@ -210,7 +211,7 @@ final class ConfigurationTest extends TestCase
                         {
                             return 'object field';
                         }
-                    }
+                    },
                 ]
             )
         );

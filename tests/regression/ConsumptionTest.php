@@ -14,6 +14,7 @@ use yii\web\{Application, Response};
 use yii2\extensions\csvexport\{Column, CsvExporter, CsvFile, ExportResult};
 use yii2\extensions\csvexport\tests\support\stub\SelectCounter;
 use yii2\extensions\csvexport\tests\TestCase;
+
 use function strlen;
 
 /**
@@ -380,7 +381,7 @@ final class ConsumptionTest extends TestCase
                 return $artifact;
             };
 
-            }
+        }
         $file = $result->newCsvFile();
 
         $file->writeRow(['row']);

@@ -141,6 +141,9 @@ class ExportResult extends BaseObject
     /**
      * Finalizes registered writers, removes the owned workspace and releases its lock.
      *
+     * Every writer is closed even when an earlier one fails. The first finalizing failure is rethrown after cleanup,
+     * unless cleanup itself fails.
+     *
      * @throws Exception if finalizing a writer or cleaning up fails.
      *
      * @return bool Whether a workspace had been allocated.
@@ -153,9 +156,20 @@ class ExportResult extends BaseObject
             return false;
         }
 
+        $failure = null;
+
         try {
+            // Windows cannot remove a directory that holds an open file, so no writer is left open.
             foreach ($this->csvFiles as $file) {
-                $file->close();
+                try {
+                    $file->close();
+                } catch (Throwable $error) {
+                    $failure ??= $error;
+                }
+            }
+
+            if ($failure !== null) {
+                throw $failure;
             }
         } finally {
             // Windows cannot remove a directory that holds an open file, so the lease is released first.
@@ -282,7 +296,12 @@ class ExportResult extends BaseObject
         if ($this->archiveInputs !== $inputs || $this->archivePath === null || !$this->ownsFile($this->archivePath)) {
             $path = $this->archiveFiles($files);
 
-            if (in_array($path, $files, true) || !$this->ownsFile($path)) {
+            // Canonical paths reject an alternate spelling of a source CSV, such as one with a `.` segment.
+            if (
+                !$this->ownsFile($path)
+                || ($canonical = realpath($path)) === false
+                || in_array($canonical, array_map(realpath(...), $files), true)
+            ) {
                 throw new Exception(
                     Message::ARCHIVER_RESULT_INVALID->getMessage(),
                 );
@@ -418,12 +437,17 @@ class ExportResult extends BaseObject
             }
 
             if ($abandoned) {
-                FileHelper::removeDirectory($directory);
+                try {
+                    FileHelper::removeDirectory($directory);
+                } finally {
+                    clearstatcache(true, $directory);
 
-                clearstatcache(true, $directory);
-
-                if (@lstat($directory) === false) {
-                    $removed++;
+                    if (@lstat($directory) === false) {
+                        $removed++;
+                    } else {
+                        // A partial removal can delete the marker. Restoring its time lets a later purge retry.
+                        @touch($marker, $touched);
+                    }
                 }
             }
         }

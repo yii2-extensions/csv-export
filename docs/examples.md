@@ -13,14 +13,17 @@ The pagination page size is the export batch size.
 use yii2\extensions\csvexport\CsvExporter;
 use yii\data\ActiveDataProvider;
 
-$exporter = new CsvExporter([
-    'dataProvider' => new ActiveDataProvider([
-        'query' => Item::find()->orderBy('id'),
-        'pagination' => [
-            'pageSize' => 100, // export batch size
-        ],
-    ]),
-]);
+$exporter = new CsvExporter(
+    [
+        'dataProvider' => new ActiveDataProvider([
+            'query' => Item::find()->orderBy('id'),
+            'pagination' => [
+                'pageSize' => 100, // export batch size
+            ],
+        ]),
+    ],
+);
+
 $exporter->export()->saveAs('/path/to/file.csv');
 ```
 
@@ -33,10 +36,13 @@ If pagination is disabled in the data provider, no batch processing is performed
 
 use yii2\extensions\csvexport\CsvExporter;
 
-$exporter = new CsvExporter([
-    'query' => Item::find()->orderBy('id'),
-    'batchSize' => 200, // export batch size
-]);
+$exporter = new CsvExporter(
+    [
+        'query' => Item::find()->orderBy('id'),
+        'batchSize' => 200, // export batch size
+    ],
+);
+
 $exporter->export()->saveAs('/path/to/file.csv');
 ```
 
@@ -49,24 +55,27 @@ use yii2\extensions\csvexport\CsvExporter;
 use yii2\extensions\csvexport\SerialColumn;
 use yii\data\ArrayDataProvider;
 
-$exporter = new CsvExporter([
-    'dataProvider' => new ArrayDataProvider([
-        'allModels' => [
-            ['name' => 'a', 'price' => 5],
-        ],
-    ]),
-    'showFooter' => true,
-    'columns' => [
-        ['class' => SerialColumn::class],
-        'name',
-        [
-            'attribute' => 'price',
-            'header' => 'Price (USD)',
-            'footer' => 'Total',
-            'value' => static fn (array $model): string => number_format($model['price'], 2),
+$exporter = new CsvExporter(
+    [
+        'dataProvider' => new ArrayDataProvider([
+            'allModels' => [
+                ['name' => 'a', 'price' => 5],
+            ],
+        ]),
+        'showFooter' => true,
+        'columns' => [
+            ['class' => SerialColumn::class],
+            'name',
+            [
+                'attribute' => 'price',
+                'header' => 'Price (USD)',
+                'footer' => 'Total',
+                'value' => static fn (array $model): string => number_format($model['price'], 2),
+            ],
         ],
     ],
-]);
+);
+
 $exporter->export()->saveAs('/path/to/file.csv');
 ```
 
@@ -95,11 +104,13 @@ class ItemController extends Controller
 {
     public function actionExport(): Response
     {
-        $exporter = new CsvExporter([
-            'dataProvider' => new ActiveDataProvider([
-                'query' => Item::find()->orderBy('id'),
-            ]),
-        ]);
+        $exporter = new CsvExporter(
+            [
+                'dataProvider' => new ActiveDataProvider([
+                    'query' => Item::find()->orderBy('id'),
+                ]),
+            ],
+        );
 
         return $exporter->export()->send('items.csv');
     }
@@ -119,10 +130,14 @@ Spreadsheet programs limit the rows of a file: 65536 in 'Open Office' and 'MS Ex
 
 use yii2\extensions\csvexport\CsvExporter;
 
-$exporter = new CsvExporter([
-    'query' => Item::find()->orderBy('id'),
-    'maxEntriesPerFile' => 60000, // limit max rows per single file
-]);
+$exporter = new CsvExporter(
+    [
+        'query' => Item::find()->orderBy('id'),
+        'maxEntriesPerFile' => 60000, // limit max rows per single file
+        'resultConfig' => ['forceArchive' => true], // archive even when the rows fit in one file
+    ],
+);
+
 $exporter->export()->saveAs('/path/to/archive-file.zip'); // output ZIP archive!
 ```
 
@@ -133,10 +148,13 @@ To process the files yourself, iterate over `ExportResult::$csvFiles` while the 
 
 use yii2\extensions\csvexport\CsvExporter;
 
-$exporter = new CsvExporter([
-    'query' => Item::find()->orderBy('id'),
-    'maxEntriesPerFile' => 60000,
-]);
+$exporter = new CsvExporter(
+    [
+        'query' => Item::find()->orderBy('id'),
+        'maxEntriesPerFile' => 60000,
+    ],
+);
+
 $result = $exporter->export();
 
 foreach ($result->csvFiles as $csvFile) {
@@ -153,12 +171,15 @@ foreach ($result->csvFiles as $csvFile) {
 
 use yii2\extensions\csvexport\CsvExporter;
 
-$exporter = new CsvExporter([
-    'query' => Item::find()->orderBy('id'),
-    'resultConfig' => [
-        'forceArchive' => true, // always archive the results
+$exporter = new CsvExporter(
+    [
+        'query' => Item::find()->orderBy('id'),
+        'resultConfig' => [
+            'forceArchive' => true, // always archive the results
+        ],
     ],
-]);
+);
+
 $exporter->export()->saveAs('/path/to/archive-file.zip');
 ```
 
@@ -169,22 +190,26 @@ A custom archiver receives the CSV paths and the private directory, and returns 
 
 use yii2\extensions\csvexport\CsvExporter;
 
-$exporter = new CsvExporter([
-    'query' => Item::find()->orderBy('id'),
-    'resultConfig' => [
-        'forceArchive' => true,
-        'archiver' => static function (array $files, string $dirName): string {
-            $archive = $dirName . DIRECTORY_SEPARATOR . 'items.tar';
-            $tar = new PharData($archive);
+$exporter = new CsvExporter(
+    [
+        'query' => Item::find()->orderBy('id'),
+        'resultConfig' => [
+            'forceArchive' => true,
+            'archiver' => static function (array $files, string $dirName): string {
+                $archive = $dirName . DIRECTORY_SEPARATOR . 'items.tar';
 
-            foreach ($files as $file) {
-                $tar->addFile($file, basename($file));
-            }
+                $tar = new PharData($archive);
 
-            return $archive;
-        },
+                foreach ($files as $file) {
+                    $tar->addFile($file, basename($file));
+                }
+
+                return $archive;
+            },
+        ],
     ],
-]);
+);
+
 $exporter->export()->saveAs('/path/to/items.tar');
 ```
 
@@ -195,14 +220,17 @@ $exporter->export()->saveAs('/path/to/items.tar');
 
 use yii2\extensions\csvexport\CsvExporter;
 
-$exporter = new CsvExporter([
-    'query' => Item::find()->orderBy('id'),
-    'csvFileConfig' => [
-        'cellDelimiter' => "\t",
-        'rowDelimiter' => "\n",
-        'enclosure' => '',
+$exporter = new CsvExporter(
+    [
+        'query' => Item::find()->orderBy('id'),
+        'csvFileConfig' => [
+            'cellDelimiter' => "\t",
+            'rowDelimiter' => "\n",
+            'enclosure' => '',
+        ],
     ],
-]);
+);
+
 $exporter->export()->saveAs('/path/to/file.txt');
 ```
 
@@ -215,13 +243,16 @@ Without an enclosure the export fails when a value contains a tab or a line brea
 
 use yii2\extensions\csvexport\CsvExporter;
 
-$exporter = new CsvExporter([
-    'query' => Item::find()->orderBy('id'),
-    'csvFileConfig' => [
-        'writeBom' => true,
-        'spreadsheetSafe' => true,
+$exporter = new CsvExporter(
+    [
+        'query' => Item::find()->orderBy('id'),
+        'csvFileConfig' => [
+            'writeBom' => true,
+            'spreadsheetSafe' => true,
+        ],
     ],
-]);
+);
+
 $exporter->export()->saveAs('/path/to/file.csv');
 ```
 
@@ -230,6 +261,10 @@ $exporter->export()->saveAs('/path/to/file.csv');
 `saveAs()` stages the completed file beside the destination and then publishes it. It returns `false` when delivery
 fails and leaves the complete source in place, so the same result can be saved again. Pass `false` as the second
 argument to keep the temporary files after a successful save.
+
+A destination directory that cannot be created, resolved or used for staging throws `yii\base\Exception`, and a
+destination inside the private workspace throws `yii\base\InvalidConfigException`. Nothing is published in either case
+and the source stays in place. The example below handles only the `false` result.
 
 ```php
 $result = $exporter->export();

@@ -19,6 +19,29 @@ use ZipArchive;
  */
 final class ExportIntegrityTest extends TestCase
 {
+    public function testCustomArchiverMayReturnAnAlternateSpellingOfItsArchive(): void
+    {
+        $result = new ExportResult(
+            [
+                'basePath' => $this->getTestFilePath(),
+                'forceArchive' => true,
+                'archiver' => static function (array $files, string $directory): string {
+                    file_put_contents("{$directory}/custom.zip", 'archive');
+
+                    return "{$directory}/./custom.zip";
+                },
+            ],
+        );
+
+        $this->writeFile($result, 'source');
+
+        self::assertSame(
+            $result->getDirName() . '/./custom.zip',
+            $result->getResultFileName(),
+            'A separate archive must be accepted under any spelling.',
+        );
+    }
+
     public function testDeletePreservesTheConfiguredParent(): void
     {
         $base = $this->getTestFilePath();
@@ -278,6 +301,37 @@ final class ExportIntegrityTest extends TestCase
         } finally {
             stream_wrapper_unregister($scheme);
         }
+    }
+
+    #[TestWith(['/', '/./'], 'dot segment in the archiver result')]
+    #[TestWith(['/./', '/'], 'dot segment in the source name')]
+    public function testThrowExceptionWhenCustomArchiverReturnsAnAlternateSpellingOfASource(
+        string $sourceSeparator,
+        string $resultSeparator,
+    ): void {
+        $result = new ExportResult(
+            [
+                'basePath' => $this->getTestFilePath(),
+                'forceArchive' => true,
+                'archiver' => static fn(array $files, string $directory): string => $directory
+                    . $resultSeparator
+                    . 'data-001.csv',
+            ],
+        );
+
+        $file = $result->newCsvFile();
+
+        $file->name = $result->getDirName() . $sourceSeparator . 'data-001.csv';
+
+        $file->writeRow(['source']);
+        $file->close();
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage(
+            'The archiver must return a readable file in the private export directory.',
+        );
+
+        $result->getResultFileName();
     }
 
     public function testThrowExceptionWhenCustomArchiverReturnsAnotherDirectory(): void

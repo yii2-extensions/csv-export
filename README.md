@@ -116,6 +116,9 @@ return $exporter->export()->send('orders.csv');
 // and leaves the result in place, so it can be saved somewhere else.
 $result = $exporter->export();
 
+// Archive even when the orders fit in one file, so the destination is always a ZIP.
+$result->forceArchive = true;
+
 if (!$result->saveAs('/reports/orders.zip')) {
     $result->saveAs('/backup/orders.zip');
 }

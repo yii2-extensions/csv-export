@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace yii2\extensions\csvexport\tests\regression;
 
+use ErrorException;
 use LogicException;
 use PHPUnit\Framework\Attributes\TestWith;
 use yii\base\Exception;
 use yii\base\InvalidConfigException;
 use yii2\extensions\csvexport\{CsvFile, ExportResult};
 use yii2\extensions\csvexport\tests\support\FilesystemFaults;
-use yii2\extensions\csvexport\tests\support\stub\FaultyZipResult;
+use yii2\extensions\csvexport\tests\support\stub\{FailingCloseCsvFile, FaultyZipResult};
 use yii2\extensions\csvexport\tests\TestCase;
 use ZipArchive;
 
@@ -253,6 +254,49 @@ final class FilesystemFaultTest extends TestCase
         );
     }
 
+    #[TestWith([''], 'workspace directory')]
+    #[TestWith([DIRECTORY_SEPARATOR . 'nested'], 'nested directory')]
+    public function testPurgeRestoresTheMarkerWhenRemovalLeavesTheWorkspace(string $blocked): void
+    {
+        $parent = $this->getTestFilePath();
+        $touched = time() - 120;
+        $directory = $this->createNestedCandidate($touched);
+
+        FilesystemFaults::failOnce('rmdir', $directory . $blocked);
+
+        set_error_handler(
+            static fn(int $severity, string $message): bool => str_starts_with($message, 'rmdir('),
+            E_WARNING,
+        );
+
+        try {
+            self::assertSame(
+                0,
+                ExportResult::purgeExpired($parent, 60),
+                'A workspace left on disk must not be counted.',
+            );
+        } finally {
+            restore_error_handler();
+        }
+
+        clearstatcache();
+
+        self::assertSame(
+            $touched,
+            filemtime($directory . DIRECTORY_SEPARATOR . '.csv-grid.lock'),
+            'The marker must be restored with its expiry time.',
+        );
+        self::assertSame(
+            1,
+            ExportResult::purgeExpired($parent, 60),
+            'A later purge must retry the restored workspace.',
+        );
+        self::assertDirectoryDoesNotExist(
+            $directory,
+            'The retry must remove the workspace.',
+        );
+    }
+
     #[TestWith([false, false], 'default move')]
     #[TestWith([true, true], 'explicit copy')]
     public function testSaveAsSelectsMoveOrCopy(bool $useCopy, bool $sourceRemains): void
@@ -278,6 +322,42 @@ final class FilesystemFaultTest extends TestCase
             $this->readCsv($destination),
             'Both modes must publish identical rows.',
         );
+    }
+
+    public function testThrowErrorExceptionWhenPurgeRemovalFailsUnderAnErrorHandler(): void
+    {
+        $parent = $this->getTestFilePath();
+        $touched = time() - 120;
+        $directory = $this->createNestedCandidate($touched);
+
+        FilesystemFaults::failOnce('rmdir', $directory . DIRECTORY_SEPARATOR . 'nested');
+
+        set_error_handler(
+            static function (int $severity, string $message): bool {
+                if (!str_starts_with($message, 'rmdir(')) {
+                    return false;
+                }
+
+                throw new ErrorException($message, 0, $severity);
+            },
+            E_WARNING,
+        );
+
+        $this->expectException(ErrorException::class);
+
+        try {
+            ExportResult::purgeExpired($parent, 60);
+        } finally {
+            restore_error_handler();
+
+            clearstatcache();
+
+            self::assertSame(
+                $touched,
+                filemtime($directory . DIRECTORY_SEPARATOR . '.csv-grid.lock'),
+                'The marker must be restored with its expiry time.',
+            );
+        }
     }
 
     #[TestWith(['open', 'Unable to open the export ZIP.'])]
@@ -325,6 +405,70 @@ final class FilesystemFaultTest extends TestCase
             );
         }
     }
+    public function testThrowExceptionWhenCleanupAndWriterCloseBothFail(): void
+    {
+        $result = $this->createResult();
+
+        $writer = $result->newCsvFile(['class' => FailingCloseCsvFile::class, 'failure' => 'close failure']);
+
+        $writer->writeRow(['row']);
+
+        $directory = $result->getDirName();
+
+        FilesystemFaults::failOnce('rmdir', $directory);
+
+        try {
+            $result->delete();
+
+            self::fail(
+                'A failed cleanup must be reported.',
+            );
+        } catch (Exception $error) {
+            self::assertSame(
+                'Unable to remove the private export directory.',
+                $error->getMessage(),
+                'The cleanup failure must take precedence.',
+            );
+            self::assertSame(
+                'close failure',
+                $error->getPrevious()?->getMessage(),
+                'The close failure must remain chained.',
+            );
+        }
+
+        self::assertSame(
+            $directory,
+            $result->getDirName(),
+            'A failed cleanup must keep the workspace for a retry.',
+        );
+    }
+
+    public function testThrowExceptionWhenCustomArchiverResultCannotBeResolved(): void
+    {
+        $result = new ExportResult(
+            [
+                'basePath' => $this->getTestFilePath(),
+                'forceArchive' => true,
+                'archiver' => static function (array $files, string $directory): string {
+                    file_put_contents("{$directory}/custom.zip", 'archive');
+
+                    return "{$directory}/custom.zip";
+                },
+            ],
+        );
+
+        $this->writeSource($result);
+
+        FilesystemFaults::failOnce('realpath', $result->getDirName() . '/custom.zip');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage(
+            'The archiver must return a readable file in the private export directory.',
+        );
+
+        $result->getResultFileName();
+    }
+
     public function testThrowExceptionWhenDestinationCannotBeResolved(): void
     {
         $result = $this->createResult();
@@ -500,6 +644,53 @@ final class FilesystemFaultTest extends TestCase
         );
     }
 
+    public function testThrowExceptionWhenWriterCloseFailsAfterClosingEveryWriter(): void
+    {
+        $result = $this->createResult();
+
+        $first = $result->newCsvFile(['class' => FailingCloseCsvFile::class, 'failure' => 'first']);
+        $second = $result->newCsvFile(['class' => FailingCloseCsvFile::class, 'failure' => 'second']);
+        $open = $result->newCsvFile();
+
+        $first->writeRow(['first']);
+        $second->writeRow(['second']);
+        $open->writeRow(['open']);
+
+        $directory = $result->getDirName();
+
+        try {
+            $result->delete();
+
+            self::fail(
+                'A writer close failure must be reported.',
+            );
+        } catch (Exception $error) {
+            self::assertSame(
+                'first',
+                $error->getMessage(),
+                'The first close failure must be reported.',
+            );
+        }
+
+        self::assertDirectoryDoesNotExist(
+            $directory,
+            'Cleanup must still remove the workspace.',
+        );
+        self::assertSame(
+            [],
+            $result->csvFiles,
+            'Cleanup must reset the registered writers.',
+        );
+        self::assertFalse(
+            $result->delete(),
+            'Cleanup must release the workspace.',
+        );
+
+        $this->expectException(LogicException::class);
+
+        $open->writeRow(['after cleanup']);
+    }
+
     public function testThrowInvalidConfigExceptionWhenBuiltInArchiverIsUnavailable(): void
     {
         $result = $this->createResult();
@@ -638,6 +829,16 @@ final class FilesystemFaultTest extends TestCase
             file_put_contents($marker, '');
             touch($marker, $mtime);
         }
+
+        return $directory;
+    }
+
+    private function createNestedCandidate(int $mtime): string
+    {
+        $directory = $this->createCandidate('e', $mtime);
+
+        mkdir($directory . DIRECTORY_SEPARATOR . 'nested');
+        file_put_contents($directory . DIRECTORY_SEPARATOR . 'nested' . DIRECTORY_SEPARATOR . 'member.csv', 'row');
 
         return $directory;
     }

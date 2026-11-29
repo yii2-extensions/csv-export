@@ -94,5 +94,11 @@
         "static": "Runs static analysis with PHPStan.",
         "tests": "Runs PHPUnit.",
         "zizmor": "Audits GitHub Actions workflows with zizmor."
-    }
+    },
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://asset-packagist.org"
+        }
+    ]
 }

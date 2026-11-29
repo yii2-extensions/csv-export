@@ -9,11 +9,14 @@ The built-in archiver uses the `zip` extension. It is needed only when an export
 `forceArchive`; single CSV files and custom archivers work without it.
 
 ```bash
-composer require yii2-extensions/csv-export:1.0.x-dev
+composer require yii2-extensions/csv-export:^0.1
 ```
 
-The renamed package is under development and has no verified Packagist release yet. Until one is published, declare this
-repository as a path or VCS repository in the application's `composer.json` before requiring it.
+Applications running Yii 2.0 must keep their existing source for Yii's Bower assets, such as Asset Packagist, in the
+application's root `composer.json`. CSV Export does not provide those assets. This step is not needed for Yii 22.
+
+To install the development branch from Packagist instead of the stable version, require
+`yii2-extensions/csv-export:dev-main`.
 
 Check the installed version with `composer show yii2-extensions/csv-export`.
 

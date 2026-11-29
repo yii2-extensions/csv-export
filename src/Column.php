@@ -54,6 +54,8 @@ class Column extends BaseObject
     }
 
     /**
+     * Renders a data cell using the content callback or the exporter fallback.
+     *
      * @param mixed $model Data row from the effective source.
      * @param mixed $key Key associated with the data row.
      * @param int $index Zero-based row index across the export.
@@ -72,6 +74,8 @@ class Column extends BaseObject
     }
 
     /**
+     * Renders the footer cell using configured text or the exporter fallback.
+     *
      * @throws InvalidConfigException if the fallback is needed and the column has no exporter.
      *
      * @return string The footer text, or the exporter's empty-cell value when the footer is unset or blank.
@@ -82,6 +86,8 @@ class Column extends BaseObject
     }
 
     /**
+     * Renders the header cell using configured text or the exporter fallback.
+     *
      * @throws InvalidConfigException if the fallback is needed and the column has no exporter.
      *
      * @return string The header text, or the exporter's empty-cell value when the header is unset or blank.

@@ -135,4 +135,16 @@ Run PHPStan with a different memory limit.
 composer static -- --memory-limit=512M
 ```
 
+## Yii versions
+
+The package supports Yii 2.0 and Yii 22, and CI runs every check on both. Select the line to test before running the
+scripts. The suite needs the `pdo_sqlite` and `zip` extensions.
+
+```bash
+composer update --prefer-dist --with=yiisoft/yii2:2.0.55
+composer update --prefer-dist --with=yiisoft/yii2:22.0.x-dev
+```
+
+Add `--prefer-lowest` to test the lowest supported dependency versions.
+
 [Back to documentation](../README.md#documentation)

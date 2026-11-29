@@ -1,22 +1,31 @@
 {
-    "name": "yii2-extensions/template",
-    "type": "library",
-    "description": "_____",
-    "homepage": "https://yii2-framework.github.io/docs/extensions/template/",
+    "name": "yii2-extensions/csv-export",
+    "description": "Yii2 extension data export to CSV file",
     "keywords": [
-        "_____"
+        "yii2",
+        "csv",
+        "export",
+        "large data"
     ],
+    "type": "yii2-extension",
     "license": "BSD-3-Clause",
     "support": {
-        "docs": "https://yii2-framework.github.io/docs/extensions/template/",
-        "issues": "https://github.com/yii2-extensions/template/issues",
-        "source": "https://github.com/yii2-extensions/template"
+        "issues": "https://github.com/yii2-extensions/csv-export/issues",
+        "forum": "http://www.yiiframework.com/forum/",
+        "docs": "https://github.com/yii2-extensions/csv-export#readme",
+        "source": "https://github.com/yii2-extensions/csv-export"
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
+    "authors": [
+        {
+            "name": "Wilmer Arambula",
+            "email": "terabytesoftw@gmail.com",
+            "homepage": "https://github.com/terabytesoftw",
+            "role": "Developer"
+        }
+    ],
     "require": {
         "php": ">=8.3",
-        "yiisoft/yii2": "^22.0@dev"
+        "yiisoft/yii2": "~2.0.55 || ^22.0@dev"
     },
     "require-dev": {
         "infection/infection": "^0.35",
@@ -26,25 +35,44 @@
         "phpstan/phpstan-phpunit": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0.3",
         "phpunit/phpunit": "^12.5",
+        "xepozz/internal-mocker": "^1.4",
         "yii2-extensions/phpstan": "^0.6"
     },
+    "suggest": {
+        "ext-zip": "Required for the built-in ZIP archiver. Single CSV files and custom archivers can work without it."
+    },
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://asset-packagist.org"
+        }
+    ],
     "autoload": {
         "psr-4": {
-            "yii\\template\\": "src"
+            "yii2\\extensions\\csvexport\\": "src"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "yii\\template\\tests\\": "tests"
+            "yii2\\extensions\\csvexport\\tests\\": "tests"
         }
     },
+    "provide": {
+        "bower-asset/inputmask": "*",
+        "bower-asset/jquery": "*",
+        "bower-asset/punycode": "*",
+        "bower-asset/yii2-pjax": "*",
+        "bower-asset/bootstrap": "*"
+    },
     "extra": {
+        "skills": {
+            "source": "skills"
+        },
         "branch-alias": {
             "dev-main": "1.0.x-dev"
         }
     },
     "config": {
-        "sort-packages": true,
         "allow-plugins": {
             "infection/extension-installer": true,
             "phpstan/extension-installer": true,

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Yii2 CSV Export"
+  short_description: "Export Yii2 data providers and queries to CSV"
+  default_prompt: "Use $yii2-csv-export to export a Yii2 data provider or query to CSV and verify the output."

@@ -9,48 +9,48 @@
     <g>
         <rect class="box-bg" x="20" y="20" width="570" height="100" rx="6"/>
         <rect x="20" y="20" width="4" height="100" fill="#1f883d"/>
-        <text class="title" x="40" y="50">Best Practices</text>
-        <text class="content" x="40" y="78">PSR standards &#8226; Clean code &#8226; Documentation ready</text>
-        <text class="content" x="40" y="98">PER 3.0 + PSR-12 coding standards</text>
+        <text class="title" x="40" y="50">Providers &amp; Queries</text>
+        <text class="content" x="40" y="78">DataProviderInterface &#8226; QueryInterface</text>
+        <text class="content" x="40" y="98">One batch in memory at a time</text>
     </g>
 
     <g>
         <rect class="box-bg" x="610" y="20" width="570" height="100" rx="6"/>
         <rect x="610" y="20" width="4" height="100" fill="#1f883d"/>
-        <text class="title" x="630" y="50">Easy Setup</text>
-        <text class="content" x="630" y="78">Quick start template &#8226; Configuration examples &#8226; Clear structure</text>
-        <text class="content" x="630" y="98">Ready-to-use project scaffolding</text>
+        <text class="title" x="630" y="50">Grid-style Columns</text>
+        <text class="content" x="630" y="78">DataColumn &#8226; SerialColumn &#8226; callbacks</text>
+        <text class="content" x="630" y="98">Yii formatter &#8226; headers &#8226; footers</text>
     </g>
 
     <g>
         <rect class="box-bg" x="20" y="140" width="570" height="100" rx="6"/>
         <rect x="20" y="140" width="4" height="100" fill="#1f883d"/>
-        <text class="title" x="40" y="170">GitHub Actions</text>
-        <text class="content" x="40" y="198">CI/CD workflows &#8226; Automated testing &#8226; Quality checks</text>
-        <text class="content" x="40" y="218">Super-Linter &#8226; PHPStan &#8226; ECS &#8226; Infection</text>
+        <text class="title" x="40" y="170">File Splitting</text>
+        <text class="content" x="40" y="198">maxEntriesPerFile for spreadsheet row limits</text>
+        <text class="content" x="40" y="218">Several files delivered as one archive</text>
     </g>
 
     <g>
         <rect class="box-bg" x="610" y="140" width="570" height="100" rx="6"/>
         <rect x="610" y="140" width="4" height="100" fill="#1f883d"/>
-        <text class="title" x="630" y="170">Quality Tools</text>
-        <text class="content" x="630" y="198">PHPStan Level Max &#8226; StyleCI &#8226; Super-Linter integration</text>
-        <text class="content" x="630" y="218">Mutation testing with 100% MSI requirement</text>
+        <text class="title" x="630" y="170">CSV Dialect</text>
+        <text class="content" x="630" y="198">Delimiters &#8226; enclosure &#8226; line endings</text>
+        <text class="content" x="630" y="218">UTF-8 or UTF-16 output with a matching BOM</text>
     </g>
 
     <g>
         <rect class="box-bg" x="20" y="260" width="570" height="100" rx="6"/>
         <rect x="20" y="260" width="4" height="100" fill="#1f883d"/>
-        <text class="title" x="40" y="290">PHP 8.3+</text>
-        <text class="content" x="40" y="318">Modern PHP features &#8226; Type safety &#8226; Performance optimizations</text>
-        <text class="content" x="40" y="338">Multi-version CI matrix: 8.3, 8.4, 8.5</text>
+        <text class="title" x="40" y="290">Spreadsheet-safe Text</text>
+        <text class="content" x="40" y="318">Opt-in prefix for formula-like text</text>
+        <text class="content" x="40" y="338">Typed numbers stay numeric</text>
     </g>
 
     <g>
         <rect class="box-bg" x="610" y="260" width="570" height="100" rx="6"/>
         <rect x="610" y="260" width="4" height="100" fill="#1f883d"/>
-        <text class="title" x="630" y="290">Testing Ready</text>
-        <text class="content" x="630" y="318">PHPUnit 11.5 &#8226; Mutation testing &#8226; Codecov integration</text>
-        <text class="content" x="630" y="338">Dependency checker &#8226; Rector automated refactoring</text>
+        <text class="title" x="630" y="290">Safe Delivery</text>
+        <text class="content" x="630" y="318">Private workspace &#8226; staged saveAs() &#8226; send()</text>
+        <text class="content" x="630" y="338">Cleanup of expired workspaces</text>
     </g>
 </svg>

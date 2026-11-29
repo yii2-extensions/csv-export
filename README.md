@@ -47,7 +47,7 @@ time, can split the result into several files, and delivers it as a saved file o
 Requires PHP 8.3 or later. The built-in archiver needs the `zip` extension when an export produces several files.
 
 ```bash
-composer require yii2-extensions/csv-export:1.0.x-dev
+composer require yii2-extensions/csv-export:^0.1
 ```
 
 For development installs, follow the

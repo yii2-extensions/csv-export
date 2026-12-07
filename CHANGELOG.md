@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## 0.1.1 Under development
 
+- fix: add permissions and secrets to security job in workflow.
+
 ## 0.1.0 November 29, 2026
 
 - feat: initial development release.

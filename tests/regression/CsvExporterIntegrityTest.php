@@ -86,7 +86,9 @@ final class CsvExporterIntegrityTest extends TestCase
         );
     }
 
-    /** @param list<list<string>> $expected */
+    /**
+     * @param list<list<string>> $expected
+     */
     #[TestWith([true, false, [['Id', 'Name']]], 'header only')]
     #[TestWith([false, true, [['End', '']]], 'footer only')]
     #[TestWith([true, true, [['Id', 'Name'], ['End', '']]], 'header and footer')]
@@ -129,7 +131,9 @@ final class CsvExporterIntegrityTest extends TestCase
         );
     }
 
-    /** @param list<list<string>> $expected */
+    /**
+     * @param list<list<string>> $expected
+     */
     #[TestWith([false, [['101:0:0'], ['102:1:1'], ['103:2:2']]], 'implicit keys')]
     #[TestWith([true, [['101:101:0'], ['102:102:1'], ['103:103:2']]], 'indexBy keys')]
     public function testNativeQueryKeyAndRowIndex(bool $indexed, array $expected): void

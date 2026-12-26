@@ -279,7 +279,9 @@ final class ConfigurationTest extends TestCase
         );
     }
 
-    /** @param array<string, mixed> $config */
+    /**
+     * @param array<string, mixed> $config
+     */
     #[TestWith([['query' => null]], 'no source')]
     #[TestWith([['resultConfig' => ['class' => stdClass::class]]], 'invalid result class')]
     #[TestWith([['columns' => [['class' => stdClass::class]]]], 'invalid column class')]
@@ -295,7 +297,9 @@ final class ConfigurationTest extends TestCase
         (new CsvExporter($config))->export();
     }
 
-    /** @param array<string, mixed> $options */
+    /**
+     * @param array<string, mixed> $options
+     */
     #[TestWith([['encoding' => 'UTF-7'], 'normal'])]
     #[TestWith([['encoding' => 'UTF-16LE'], "\xFF"])]
     #[TestWith([['spreadsheetSafe' => true], "\xFF"])]

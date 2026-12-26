@@ -161,7 +161,9 @@ final class ConsumptionTest extends TestCase
         }
     }
 
-    /** @param list<string> $expected */
+    /**
+     * @param list<string> $expected
+     */
     #[TestWith([false, ['=1+1', '-42', '-42', ' @example', '001']])]
     #[TestWith([true, ["'=1+1", '-42', "'-42", "' @example", '001']])]
     public function testSpreadsheetPolicyPreservesNumericValues(bool $safe, array $expected): void
@@ -305,7 +307,9 @@ final class ConsumptionTest extends TestCase
         );
     }
 
-    /** @param non-empty-string $marker */
+    /**
+     * @param non-empty-string $marker
+     */
     #[TestWith(['UTF-16LE', "\xFF\xFE"])]
     #[TestWith(['UTF-16BE', "\xFE\xFF"])]
     public function testUtf16OutputMatchesItsBom(string $encoding, string $marker): void

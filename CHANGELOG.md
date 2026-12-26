@@ -7,6 +7,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 ## 0.1.1 Under development
 
 - fix: add permissions and secrets to security job in workflow.
+- docs: align feature overview SVG colors for light and dark modes.
 
 ## 0.1.0 November 29, 2026
 

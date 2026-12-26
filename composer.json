@@ -25,7 +25,7 @@
     ],
     "require": {
         "php": ">=8.3",
-        "yiisoft/yii2": "~2.0.55 || ^22.0@dev"
+        "yiisoft/yii2": "~2.0.56 || ^22.0@dev"
     },
     "require-dev": {
         "infection/infection": "^0.35",
@@ -36,7 +36,7 @@
         "phpstan/phpstan-strict-rules": "^2.0.3",
         "phpunit/phpunit": "^12.5",
         "xepozz/internal-mocker": "^1.4",
-        "yii2-extensions/phpstan": "^0.6"
+        "yii2-extensions/phpstan": "^0.7"
     },
     "suggest": {
         "ext-zip": "Required for the built-in ZIP archiver. Single CSV files and custom archivers can work without it."
